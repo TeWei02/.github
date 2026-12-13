@@ -70,6 +70,10 @@ for repo in "${REPOS[@]}"; do
   BOT_BRANCHES=$(git for-each-ref --format='%(refname:short)' refs/heads/ | grep -E '^(imgbot|dependabot/|copilot/)' || true)
   if [ -n "$BOT_BRANCHES" ]; then echo "機器人分支：$BOT_BRANCHES"; fi
 
+  # mirror clone 預設禁止指定 refspec 推送，推之前先關掉 mirror 模式
+  git config remote.origin.mirror false
+  git config --unset-all remote.origin.fetch || true
+
   if [ "${DRY_RUN:-0}" = "1" ]; then
     echo "DRY_RUN：不推送"
   else
